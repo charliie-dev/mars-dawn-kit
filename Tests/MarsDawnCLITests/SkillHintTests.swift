@@ -140,7 +140,9 @@ struct SkillHintDecisionTests {
                                 case .differs:
                                     expected = "Tip: your agent skill differs from this version of marsdawn. Run \"marsdawn skill --install --force\" to update it (this replaces any local edits)."
                                 case .stubDiffers:
-                                    expected = "Tip: your agent skill stub differs from this version of marsdawn. Run \"marsdawn skill --install --stub --force\" to update it."
+                                    expected = "Tip: your agent skill stub differs from this version of marsdawn "
+                                        + "(an older stub, or one you edited). Run \"marsdawn skill --install --stub --force\" "
+                                        + "to replace it (this replaces any local edits)."
                                 default: expected = nil
                                 }
                             }
@@ -218,6 +220,15 @@ struct SkillHintRunnerTests {
         try sandbox.writeSkill("---\nname: marsdawn\ndescription: Old.\nmetadata:\n  \(MarsDawnSkill.stubMarker): \"1\"\n---\n")
         sandbox.emit()
         #expect(sandbox.sink.lines == [SkillHint.stubDiffersMessage + "\n"])
+    }
+
+    @Test func anEditedStubPrintsTheStubTipWithAnOverwriteWarning() throws {
+        let sandbox = try HintSandbox()
+        try sandbox.writeSkill(MarsDawnSkill.stubText + "\nMy own notes.\n")
+        sandbox.emit()
+        let tip = try #require(sandbox.sink.lines.first)
+        #expect(tip.contains("--install --stub --force"))
+        #expect(tip.contains("this replaces any local edits"))
     }
 
     @Test func jsonNonTerminalAndOptOutPrintNothingAndTouchNothing() throws {

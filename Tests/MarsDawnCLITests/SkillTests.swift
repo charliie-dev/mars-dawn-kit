@@ -536,6 +536,7 @@ struct SkillTests {
 
     @Test func theStubSendsTheAgentToMarsdawnSkill() {
         #expect(Self.code(in: MarsDawnSkill.stubText).contains("marsdawn skill"), "positive fixture: the stub names the command")
+        #expect(!MarsDawnSkill.stubText.contains("--stub"))
         #expect(Self.unknownFlags(in: MarsDawnSkill.stubText).isEmpty, "\(Self.unknownFlags(in: MarsDawnSkill.stubText))")
         #expect(Self.unknownCommands(in: MarsDawnSkill.stubText).isEmpty, "\(Self.unknownCommands(in: MarsDawnSkill.stubText))")
     }
@@ -549,6 +550,17 @@ struct SkillTests {
 
     @Test func itPrintsTheStubWithStub() throws {
         #expect(try Self.runSkillCapturingOutput(["--stub"]) == [MarsDawnSkill.stubText])
+    }
+
+    @Test func runInstallsTheStubWithStub() throws {
+        let root = try Self.tempRoot()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let target = root.appendingPathComponent("SKILL.md")
+
+        let command = try MarsDawnCommand.Skill.parse(["--install", "--stub", "--dir", root.path])
+        try command.run()
+
+        #expect(try Data(contentsOf: target) == Data((MarsDawnSkill.stubText + "\n").utf8))
     }
 
     @Test func installStubWritesTheStubAndReportsEachAction() throws {
@@ -575,9 +587,10 @@ struct SkillTests {
         let target = dir.appendingPathComponent("SKILL.md")
         _ = try SkillInstaller.install(dir: dir.path, force: false)
 
-        #expect(throws: SkillInstallFailure.self) {
+        let failure = #expect(throws: SkillInstallFailure.self) {
             try SkillInstaller.install(dir: dir.path, force: false, text: MarsDawnSkill.stubText)
         }
+        #expect(failure?.message.contains("differs from this version's skill stub.") == true)
         #expect(try Data(contentsOf: target) == Data((MarsDawnSkill.text + "\n").utf8), "left untouched")
 
         let replaced = try SkillInstaller.install(dir: dir.path, force: true, text: MarsDawnSkill.stubText)

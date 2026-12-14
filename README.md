@@ -153,8 +153,8 @@ swift run marsdawn export notes.md -o notes.pdf --theme classic --paper a4
 - After a successful `export` or `open` (not with `--json`), when stderr is a terminal and
   `~/.claude/skills/marsdawn/SKILL.md` is missing or differs from this version's skill, `marsdawn`
   prints one `Tip:` line on **stderr** pointing at `marsdawn skill --install`. This version's stub
-  counts as up to date; a stub from a version with a different description gets a tip pointing at
-  `marsdawn skill --install --stub --force` instead. It shows once per
+  counts as up to date; an older or locally edited stub that differs gets a tip pointing at
+  `marsdawn skill --install --stub --force` and warning that it replaces local edits. It shows once per
   `marsdawn` version and state, remembered in `~/Library/Caches/marsdawn/skill-hint`; stdout and
   `--json` output never change. Set `MARSDAWN_NO_SKILL_HINT=1` to turn it off.
 - `--version` prints the release number and nothing else, so a package manager can compare it against its own. Bumping it is part of cutting a release; see [RELEASING.md](RELEASING.md).

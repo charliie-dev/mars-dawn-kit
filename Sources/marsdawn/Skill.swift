@@ -457,9 +457,10 @@ enum SkillInstaller {
             guard force else {
                 if let existingData {
                     let hint = versionHint(in: String(decoding: existingData, as: UTF8.self)).map { " (\($0))" } ?? ""
+                    let what = text == MarsDawnSkill.stubText ? "skill stub" : "skill"
                     throw SkillInstallFailure(
                         kind: .differs,
-                        message: "\(target.path) already exists and differs from this version's skill\(hint). "
+                        message: "\(target.path) already exists and differs from this version's \(what)\(hint). "
                             + "Pass --force to replace it, or --dir to install somewhere else."
                     )
                 }
